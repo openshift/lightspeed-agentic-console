@@ -142,6 +142,11 @@ Config enforces:
 }
 ```
 
+### Updating Dependencies
+
+Always pin exact versions in `package.json` (e.g. `"8.1.1"`, not `"^8.1.1"`), including
+`overrides` entries. Renovate is configured to pin and will open PRs to pin any ranges.
+
 ### Updating Dependencies to Fix CVEs
 
 For transitive dependencies (packages not listed in `package.json` under `dependencies` or
