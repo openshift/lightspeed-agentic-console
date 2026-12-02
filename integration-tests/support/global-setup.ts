@@ -1,4 +1,4 @@
-import { chromium, type FullConfig } from '@playwright/test';
+import { chromium, expect, type FullConfig } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -462,35 +462,34 @@ const globalSetup = async (config: FullConfig) => {
     await skipTour.click();
   }
 
-  // Wait for the agentic console plugin to be ready by navigating to its route
-  // and polling for its heading. The OpenShift console keeps background
+  // Wait for the agentic console plugin to be ready by navigating to its
+  // route and waiting for its heading. The OpenShift console keeps background
   // requests open (websocket watches, polls), so `networkidle` may never fire;
-  // treat it as best-effort and rely on the heading poll below instead.
-  const gotoRunsPage = async () => {
-    await page.goto(`${baseURL}/lightspeed/runs`);
-    await page.waitForLoadState('networkidle', { timeout: 2 * MINUTE }).catch(() => undefined);
-  };
+  // waiting for it burns its full timeout on every reload. Wait only for the
+  // heading itself and reload a bounded number of times if it does not appear.
+  const gotoRunsPage = () =>
+    page.goto(`${baseURL}/lightspeed/runs`, { waitUntil: 'domcontentloaded' });
   await gotoRunsPage();
 
-  const LOAD_MAX_POLLS = 36;
-  const LOAD_POLL_INTERVAL = 10_000;
-  const LOAD_REQUIRED_POLLS = 3;
+  const SETUP_HEADING_TIMEOUT = 2 * MINUTE;
+  const SETUP_MAX_RELOADS = 5;
   const pluginHeading = page.getByRole('heading', { name: 'Agentic Runs' });
-  let stableCount = 0;
-  for (let i = 0; i < LOAD_MAX_POLLS; i++) {
-    if (await pluginHeading.isVisible({ timeout: 1_000 }).catch(() => false)) {
-      if (++stableCount >= LOAD_REQUIRED_POLLS) {
-        break;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await expect(pluginHeading).toBeVisible({ timeout: SETUP_HEADING_TIMEOUT });
+      break;
+    } catch (error) {
+      if (attempt >= SETUP_MAX_RELOADS) {
+        throw new Error(
+          `Agentic console plugin page did not show the "Agentic Runs" heading ` +
+            `after ${SETUP_MAX_RELOADS} attempts: ${error}`,
+        );
       }
-      await page.waitForTimeout(LOAD_POLL_INTERVAL);
-      continue;
+      await gotoRunsPage();
     }
-    stableCount = 0;
-    await page.waitForTimeout(LOAD_POLL_INTERVAL);
-    await gotoRunsPage();
   }
 
-  // Dismiss any tour modals that appeared after stabilization reloads
+  // Dismiss any tour modals that appeared after setup reloads
   if (await skipTour.isVisible({ timeout: 2_000 }).catch(() => false)) {
     await skipTour.click();
   }
