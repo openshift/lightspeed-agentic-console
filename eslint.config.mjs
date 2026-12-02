@@ -22,11 +22,9 @@ export default tseslint.config(
       ...tseslint.configs.recommended.rules,
       ...react.configs.recommended.rules,
       ...react.configs['jsx-runtime'].rules,
-      'arrow-body-style': 'error',
       'capitalized-comments': ['error', 'always', { ignoreConsecutiveComments: true }],
       'func-style': ['error', 'expression'],
       'no-unused-vars': 'off',
-      'prefer-arrow-callback': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'react/jsx-sort-props': ['error', { ignoreCase: true }],
       'sort-imports': ['error', { ignoreCase: true, ignoreDeclarationSort: true }],
@@ -46,6 +44,12 @@ export default tseslint.config(
     }
   },
   prettier,
-  // eslint-config-prettier disables curly, so re-enable it after prettier to require blocks
-  { rules: { curly: ['error', 'all'] } },
+  // The prettier config disables these, so re-enable them after it
+  {
+    rules: {
+      'arrow-body-style': 'error',
+      curly: ['error', 'all'],
+      'prefer-arrow-callback': 'error',
+    },
+  },
 );
