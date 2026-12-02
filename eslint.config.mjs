@@ -1,7 +1,7 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import react from 'eslint-plugin-react';
-import prettier from 'eslint-plugin-prettier/recommended';
+import prettierConfig from 'eslint-config-prettier/flat';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
@@ -40,8 +40,8 @@ export default tseslint.config(
       },
     }
   },
-  prettier,
-  // The prettier config disables these, so re-enable them after it
+  prettierConfig,
+  // Must come after the prettier config, which disables curly
   {
     rules: {
       'arrow-body-style': 'error',

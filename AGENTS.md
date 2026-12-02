@@ -90,8 +90,8 @@ integration-tests/     # Playwright e2e tests
 4. Navigate to http://localhost:9000/lightspeed/runs
 
 ### Code Quality
-- `npm run lint` - checks eslint and stylelint (no auto-fix)
-- `npm run lint-fix` - checks and auto-fixes eslint and stylelint issues
+- `npm run lint` - checks eslint, stylelint and prettier (no auto-fix)
+- `npm run lint-fix` - checks and auto-fixes eslint, stylelint and prettier issues
 - `npm run type-check` - runs `tsc --noEmit`
 - Linting is mandatory before commits
 - Follow existing code patterns in the repo
