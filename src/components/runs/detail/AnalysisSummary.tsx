@@ -42,26 +42,24 @@ interface AnalysisSummaryProps {
   onClearError?: () => void;
 }
 
-const LoadingSkeleton: FC<{ text: string }> = ({ text }) => {
-  return (
-    <Flex direction={{ default: 'column' }}>
-      <FlexItem>
-        <Content component={ContentVariants.small}>
-          <em>{text}</em>
-        </Content>
-      </FlexItem>
-      <FlexItem>
-        <Skeleton screenreaderText={text} width="70%" />
-      </FlexItem>
-      <FlexItem>
-        <Skeleton width="40%" />
-      </FlexItem>
-      <FlexItem>
-        <Skeleton width="50%" />
-      </FlexItem>
-    </Flex>
-  );
-};
+const LoadingSkeleton: FC<{ text: string }> = ({ text }) => (
+  <Flex direction={{ default: 'column' }}>
+    <FlexItem>
+      <Content component={ContentVariants.small}>
+        <em>{text}</em>
+      </Content>
+    </FlexItem>
+    <FlexItem>
+      <Skeleton screenreaderText={text} width="70%" />
+    </FlexItem>
+    <FlexItem>
+      <Skeleton width="40%" />
+    </FlexItem>
+    <FlexItem>
+      <Skeleton width="50%" />
+    </FlexItem>
+  </Flex>
+);
 
 export const AnalysisSummary: FC<AnalysisSummaryProps> = ({
   analysisRequest,

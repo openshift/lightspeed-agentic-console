@@ -70,10 +70,8 @@ purify.addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
-export const renderMarkdown = (text: string): string => {
-  return purify.sanitize(marked.parse(text ?? '', { async: false }) as string, purifyConfig);
-};
+export const renderMarkdown = (text: string): string =>
+  purify.sanitize(marked.parse(text ?? '', { async: false }) as string, purifyConfig);
 
-export const renderMarkdownInline = (text: string): string => {
-  return purify.sanitize(marked.parseInline(text ?? '', { async: false }) as string, purifyConfig);
-};
+export const renderMarkdownInline = (text: string): string =>
+  purify.sanitize(marked.parseInline(text ?? '', { async: false }) as string, purifyConfig);
