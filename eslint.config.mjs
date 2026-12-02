@@ -18,13 +18,10 @@ export default tseslint.config(
       react,
     },
     rules: {
-      ...eslint.configs.recommended.rules,
-      ...tseslint.configs.recommended.rules,
       ...react.configs.recommended.rules,
       ...react.configs['jsx-runtime'].rules,
       'capitalized-comments': ['error', 'always', { ignoreConsecutiveComments: true }],
       'func-style': ['error', 'expression'],
-      'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'react/jsx-sort-props': ['error', { ignoreCase: true }],
       'sort-imports': ['error', { ignoreCase: true, ignoreDeclarationSort: true }],
