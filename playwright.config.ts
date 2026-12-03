@@ -43,6 +43,10 @@ export default defineConfig({
     baseURL,
     storageState,
     ignoreHTTPSErrors: true,
+    // The console skips the guided tour ("Welcome to the new OpenShift
+    // experience" modal) for this user agent; the tour otherwise covers the
+    // whole page and hides the content under test.
+    userAgent: 'ConsoleIntegrationTestEnvironment',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'retain-on-failure',

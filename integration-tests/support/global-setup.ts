@@ -7,6 +7,10 @@ import * as path from 'path';
 import { oc } from './fixtures';
 
 const MINUTE = 60 * 1000;
+// The console skips the guided tour ("Welcome to the new OpenShift experience"
+// modal) for this user agent; the tour otherwise covers the whole page and
+// hides the content the tests interact with.
+const INTEGRATION_TEST_USER_AGENT = 'ConsoleIntegrationTestEnvironment';
 const AUTH_DIR = path.join(__dirname, '..', '.auth');
 const STATE_FILE = path.join(AUTH_DIR, 'state.json');
 const OLS_NAMESPACE = process.env.OLS_NAMESPACE || 'openshift-lightspeed';
@@ -422,7 +426,10 @@ const globalSetup = async (config: FullConfig) => {
 
   // Log in via browser and save storageState
   const browser = await chromium.launch();
-  const context = await browser.newContext({ ignoreHTTPSErrors: true });
+  const context = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    userAgent: INTEGRATION_TEST_USER_AGENT,
+  });
   const page = await context.newPage();
 
   await page.goto(baseURL);
@@ -442,25 +449,6 @@ const globalSetup = async (config: FullConfig) => {
 
   // Wait for console to load
   await page.waitForURL('**/');
-
-  // Dismiss guided tour and prevent it from reappearing
-  const tourSettings = {
-    'console.guidedTour': { admin: { completed: true } },
-  };
-  await page.evaluate((settings) => {
-    localStorage.setItem('console-user-settings', JSON.stringify(settings));
-  }, tourSettings);
-
-  const tourDismiss = page.locator('[data-test="tour-step-footer-secondary"]');
-  if (await tourDismiss.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await tourDismiss.click();
-  }
-
-  // Dismiss the "Welcome to the new OpenShift experience" tour modal (4.19+)
-  const skipTour = page.getByRole('button', { name: 'Skip tour' });
-  if (await skipTour.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await skipTour.click();
-  }
 
   // Wait for the agentic console plugin to be ready by navigating to its
   // route and waiting for its heading. The OpenShift console keeps background
@@ -507,20 +495,18 @@ const globalSetup = async (config: FullConfig) => {
     }
   }
 
-  // Dismiss any tour modals that appeared after setup reloads
-  if (await skipTour.isVisible({ timeout: 2_000 }).catch(() => false)) {
-    await skipTour.click();
-  }
-
   // The chat plugin auto-opens its drawer for first-time users, overlaying the page
-  // and swallowing clicks. The first-time flag is the server-side
-  // `lightspeed.hasClosedChat` user preference, which is stored in a per-user
-  // ConfigMap in `openshift-console-user-settings`. The console creates that
-  // ConfigMap lazily on the first preference write, so on a fresh cluster the
-  // preference never loads during setup, the drawer does not open here, and it
-  // then opens mid-test and intercepts clicks. Create the ConfigMap up front
-  // via the console API and set the preference directly (the console
-  // serializes preference values as JSON, hence the string "true").
+  // and swallowing clicks, and the guided tour ("Welcome to the new OpenShift
+  // experience" modal) covers the page and hides the content under test. Both
+  // are tracked by server-side user preferences stored in a per-user ConfigMap
+  // in `openshift-console-user-settings`. The console creates that ConfigMap
+  // lazily on the first preference write, so on a fresh cluster the preferences
+  // never load during setup — the drawer then opens mid-test and intercepts
+  // clicks, and the tour modal appeared only after the one-shot dismissal
+  // checks had already run. Create the ConfigMap up front via the console API
+  // and set both preferences directly (the console serializes preference
+  // values as JSON). The integration-test user agent suppresses the tour for
+  // the window before the preference loads.
   const markChatDrawerClosed = async (): Promise<void> => {
     const configMap = await page.evaluate(async () => {
       const csrfToken = document.cookie
@@ -547,7 +533,12 @@ const globalSetup = async (config: FullConfig) => {
       configMap.metadata.namespace,
       '--type=merge',
       '-p',
-      JSON.stringify({ data: { 'lightspeed.hasClosedChat': 'true' } }),
+      JSON.stringify({
+        data: {
+          'lightspeed.hasClosedChat': 'true',
+          'console.guidedTour': JSON.stringify({ admin: { completed: true } }),
+        },
+      }),
     ]);
   };
   await markChatDrawerClosed();
