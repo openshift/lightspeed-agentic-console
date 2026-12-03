@@ -467,25 +467,43 @@ const globalSetup = async (config: FullConfig) => {
   // requests open (websocket watches, polls), so `networkidle` may never fire;
   // waiting for it burns its full timeout on every reload. Wait only for the
   // heading itself and reload a bounded number of times if it does not appear.
-  const gotoRunsPage = () =>
-    page.goto(`${baseURL}/lightspeed/runs`, { waitUntil: 'domcontentloaded' });
+  const RUNS_PATH = '/lightspeed/runs';
+  const gotoRunsPage = async (): Promise<void> => {
+    await page.goto(`${baseURL}${RUNS_PATH}`, { waitUntil: 'domcontentloaded' });
+    // Console sessions are stored server-side, so a console pod roll (e.g.
+    // when a platform plugin registers and the console-config changes)
+    // invalidates the session. The browser then bounces through OAuth —
+    // which re-authenticates automatically — and lands on '/' instead of the
+    // requested route. Detect that and navigate again with the fresh session.
+    if (new URL(page.url()).pathname !== RUNS_PATH) {
+      await page.goto(`${baseURL}${RUNS_PATH}`, { waitUntil: 'domcontentloaded' });
+    }
+  };
   await gotoRunsPage();
 
   const SETUP_HEADING_TIMEOUT = 2 * MINUTE;
-  const SETUP_MAX_RELOADS = 5;
+  const SETUP_MAX_ATTEMPTS = 8;
   const pluginHeading = page.getByRole('heading', { name: 'Agentic Runs' });
   for (let attempt = 1; ; attempt++) {
     try {
+      if (attempt > 1) {
+        await gotoRunsPage();
+      }
       await expect(pluginHeading).toBeVisible({ timeout: SETUP_HEADING_TIMEOUT });
       break;
     } catch (error) {
-      if (attempt >= SETUP_MAX_RELOADS) {
+      if (attempt >= SETUP_MAX_ATTEMPTS) {
+        // Leave evidence for triage; globalSetup failures produce no test
+        // artifacts of their own.
+        fs.mkdirSync('gui_test_screenshots', { recursive: true });
+        await page
+          .screenshot({ path: 'gui_test_screenshots/setup-heading-failure.png', fullPage: true })
+          .catch(() => undefined);
         throw new Error(
           `Agentic console plugin page did not show the "Agentic Runs" heading ` +
-            `after ${SETUP_MAX_RELOADS} attempts: ${error}`,
+            `after ${SETUP_MAX_ATTEMPTS} attempts (last URL: ${page.url()}): ${error}`,
         );
       }
-      await gotoRunsPage();
     }
   }
 
