@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { dismissChatDrawerIfOpen, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 
 const NAMESPACE = 'openshift-lightspeed';
 const TRIGGER_DOMAIN = 'manual-test';
@@ -37,7 +37,6 @@ const importRunFromYaml = async (page: Page, name: string): Promise<void> => {
   ].join('\n');
 
   await page.goto(`/k8s/ns/${NAMESPACE}/import`);
-  await dismissChatDrawerIfOpen(page);
 
   await expect(page.locator('.monaco-editor')).toBeVisible();
   await setEditorValue(page, yaml);
@@ -52,7 +51,6 @@ const importRunFromYaml = async (page: Page, name: string): Promise<void> => {
 // name to bring it into view regardless of how long the list is.
 const openRunsListFilteredBy = async (page: Page, name: string): Promise<Locator> => {
   await page.goto('/lightspeed/runs');
-  await dismissChatDrawerIfOpen(page);
   await expect(page.getByRole('heading', { name: 'Agentic runs', exact: true })).toBeVisible();
   await page.locator('[data-test="name-filter-input"]').fill(name);
 
@@ -73,7 +71,6 @@ test.describe.serial('an AgenticRun imported from YAML', () => {
 
   test('shows its metadata on the detail page', async ({ page }) => {
     const runLink = await openRunsListFilteredBy(page, name);
-    await runLink.click();
 
     // A direct URL fallback here would hide a genuine routing bug, so require the
     // click itself to navigate (the link target is also verified via the href

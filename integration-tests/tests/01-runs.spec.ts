@@ -1,8 +1,7 @@
-import { dismissChatDrawerIfOpen, expect, test } from '../support/fixtures';
+import { expect, test } from '../support/fixtures';
 
 test('agentic runs page is accessible from navigation', async ({ page }) => {
   await page.goto('/');
-  await dismissChatDrawerIfOpen(page);
 
   const navigation = page.locator('[data-test="navigation-page-sidebar"]');
   const section = navigation.getByRole('button', { name: 'Agentic Runs', exact: true });

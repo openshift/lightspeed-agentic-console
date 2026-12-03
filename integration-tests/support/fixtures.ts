@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -94,21 +94,6 @@ export const gatherClusterArtifacts = (): void => {
   }
 
   console.log(`Cluster artifacts gathered in ${clusterDir}`);
-};
-
-export const dismissChatDrawerIfOpen = async (page: Page): Promise<void> => {
-  // The chat plugin pops its drawer open once, with its welcome message, on the
-  // first page load after OLS is installed. The expanded drawer overlays the
-  // page content and swallows clicks, so collapse it before continuing. This
-  // is intentionally a one-shot dismissal instead of an always-on locator
-  // handler so a drawer that reopens later surfaces as a test failure rather
-  // than being silently hidden.
-  const chatRegion = page.getByRole('region', { name: 'Red Hat OpenShift Lightspeed' });
-  const minimize = chatRegion.getByRole('button', { name: 'Minimize' });
-  if (await minimize.isVisible()) {
-    await minimize.click();
-    await expect(minimize).toBeHidden();
-  }
 };
 
 export const test = base.extend<{

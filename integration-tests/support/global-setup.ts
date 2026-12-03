@@ -494,6 +494,17 @@ const globalSetup = async (config: FullConfig) => {
     await skipTour.click();
   }
 
+  // The chat plugin auto-opens its drawer for first-time users. Minimize it here so it stays
+  // closed for the test run.
+  const chatMinimize = page.locator('[data-test="ols-plugin__popover-minimize-button"]');
+  try {
+    await chatMinimize.waitFor({ timeout: 30_000 });
+    await chatMinimize.click();
+    await expect(chatMinimize).toBeHidden();
+  } catch {
+    console.log('Chat drawer failed to auto-open');
+  }
+
   // Re-capture auth state after stabilization so cookies/tokens are fresh
   await context.storageState({ path: STATE_FILE });
   await browser.close();
