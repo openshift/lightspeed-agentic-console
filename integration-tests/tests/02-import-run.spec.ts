@@ -74,10 +74,22 @@ test.describe.serial('an AgenticRun imported from YAML', () => {
 
     // A direct URL fallback here would hide a genuine routing bug, so require the
     // click itself to navigate (the link target is also verified via the href
-    // assertion in the previous test).
+    // assertion in the previous test). The virtualized table re-renders as the
+    // agenticruns watch delivers events; a click landing exactly on a re-render
+    // is swallowed when React replaces the row's DOM nodes, so retry the click
+    // if it did not navigate.
     const detailUrl = `/lightspeed/runs/${NAMESPACE}/${name}`;
-    await runLink.click();
-    await expect(page).toHaveURL(new RegExp(`${detailUrl}$`));
+    for (let attempt = 1; ; attempt++) {
+      await runLink.click();
+      try {
+        await expect(page).toHaveURL(new RegExp(`${detailUrl}$`), { timeout: 5_000 });
+        break;
+      } catch (error) {
+        if (attempt >= 3) {
+          throw error;
+        }
+      }
+    }
 
     // "Created" also appears in the analysis block once a run has results, so the header assertions
     // are scoped rather than matched across the whole page.
