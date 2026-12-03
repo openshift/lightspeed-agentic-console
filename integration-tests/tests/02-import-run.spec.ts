@@ -54,6 +54,14 @@ const openRunsListFilteredBy = async (page: Page, name: string): Promise<Locator
   await expect(page.getByRole('heading', { name: 'Agentic runs', exact: true })).toBeVisible();
   await page.locator('[data-test="name-filter-input"]').fill(name);
 
+  // The console applies the name filter — and syncs it to the URL query — with
+  // a 250 ms debounce (filter-toolbar's debounceApplyNameFilter →
+  // setOrRemoveQueryArgument). Clicking a run link before that lands races
+  // with it: the debounced filter navigation fires after the click and
+  // replaces the detail-page navigation, reverting the page to the filtered
+  // list. Wait for the query argument before interacting with the table.
+  await expect(page).toHaveURL(new RegExp(`[?&]name=${name}`));
+
   return page.getByRole('link', { name, exact: true });
 };
 
