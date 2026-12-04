@@ -82,7 +82,7 @@ export const useExecutionLogActions = (
     const signal = { cancelled: false };
     const ac = new AbortController();
     abortRef.current = ac;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true);
     setError(undefined);
     setActions([]);
