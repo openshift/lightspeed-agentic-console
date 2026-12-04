@@ -54,6 +54,14 @@ const openRunsListFilteredBy = async (page: Page, name: string): Promise<Locator
   await expect(page.getByRole('heading', { name: 'Agentic runs', exact: true })).toBeVisible();
   await page.locator('[data-test="name-filter-input"]').fill(name);
 
+  // The console applies the name filter — and syncs it to the URL query — with
+  // a 250 ms debounce (filter-toolbar's debounceApplyNameFilter →
+  // setOrRemoveQueryArgument). Clicking a run link before that lands races
+  // with it: the debounced filter navigation fires after the click and
+  // replaces the detail-page navigation, reverting the page to the filtered
+  // list. Wait for the query argument before interacting with the table.
+  await expect(page).toHaveURL(new RegExp(`[?&]name=${name}`));
+
   return page.getByRole('link', { name, exact: true });
 };
 
@@ -71,9 +79,25 @@ test.describe.serial('an AgenticRun imported from YAML', () => {
 
   test('shows its metadata on the detail page', async ({ page }) => {
     const runLink = await openRunsListFilteredBy(page, name);
-    await runLink.click();
 
-    await expect(page).toHaveURL(new RegExp(`/lightspeed/runs/${NAMESPACE}/${name}$`));
+    // A direct URL fallback here would hide a genuine routing bug, so require the
+    // click itself to navigate (the link target is also verified via the href
+    // assertion in the previous test). The virtualized table re-renders as the
+    // agenticruns watch delivers events; a click landing exactly on a re-render
+    // is swallowed when React replaces the row's DOM nodes, so retry the click
+    // if it did not navigate.
+    const detailUrl = `/lightspeed/runs/${NAMESPACE}/${name}`;
+    for (let attempt = 1; ; attempt++) {
+      await runLink.click();
+      try {
+        await expect(page).toHaveURL(new RegExp(`${detailUrl}$`), { timeout: 5_000 });
+        break;
+      } catch (error) {
+        if (attempt >= 3) {
+          throw error;
+        }
+      }
+    }
 
     // "Created" also appears in the analysis block once a run has results, so the header assertions
     // are scoped rather than matched across the whole page.
