@@ -37,7 +37,7 @@
       }
     }
   ],
-  "plugins": ["oxc", "react", "typescript", "unicorn", "vitest"],
+  "plugins": ["jsx-a11y", "oxc", "react", "typescript", "unicorn", "vitest"],
   "rules": {
     "arrow-body-style": "error",
     "curly": ["error", "all"],
