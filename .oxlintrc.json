@@ -37,7 +37,7 @@
       }
     }
   ],
-  "plugins": ["oxc", "react", "typescript", "unicorn"],
+  "plugins": ["oxc", "react", "typescript", "unicorn", "vitest"],
   "rules": {
     "arrow-body-style": "error",
     "curly": ["error", "all"],
@@ -69,6 +69,7 @@
     "typescript/no-namespace": "error",
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-type-constraint": "error",
-    "typescript/no-unsafe-function-type": "error"
+    "typescript/no-unsafe-function-type": "error",
+    "vitest/require-mock-type-parameters": "off"
   }
 }

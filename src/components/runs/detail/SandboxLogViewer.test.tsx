@@ -207,37 +207,25 @@ test('shows log actions for streaming views, which never use OTEL', () => {
   expect(screen.getByRole('link', { name: 'Download' })).toBeInTheDocument();
 });
 
-const expectTooltipNotToDescribe = async (action: HTMLElement, tooltipText: string) => {
-  fireEvent.focus(action);
-  await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent(tooltipText));
-  expect(action).not.toHaveAttribute('aria-describedby');
-  fireEvent.blur(action);
-  await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
-};
+const mockPodLogs = () => mockPodLogStream.mockReturnValue(podResult({ lines: ['pod log line'] }));
+const mockOtelLogs = () => mockRetainedLogs.mockReturnValue(otelResult({ lines: ['otel line'] }));
 
-test('does not describe pod log actions with tooltip text that repeats their label', async () => {
-  mockPodLogStream.mockReturnValue(podResult({ lines: ['pod log line'] }));
-
-  renderAndExpand();
-
-  await expectTooltipNotToDescribe(screen.getByRole('link', { name: 'Download' }), 'Download');
-  await expectTooltipNotToDescribe(
-    screen.getByRole('link', { name: 'View raw logs' }),
-    'View raw logs',
-  );
-});
-
-test('does not describe OTEL log actions with tooltip text that repeats their label', async () => {
-  mockRetainedLogs.mockReturnValue(otelResult({ lines: ['otel line'] }));
-
-  renderAndExpand();
-
-  await expectTooltipNotToDescribe(screen.getByRole('button', { name: 'Download' }), 'Download');
-  await expectTooltipNotToDescribe(
-    screen.getByRole('button', { name: 'View raw logs' }),
-    'View raw logs',
-  );
-});
+test.each([
+  { mockLogs: mockPodLogs, name: 'Download', role: 'link', source: 'pod' },
+  { mockLogs: mockPodLogs, name: 'View raw logs', role: 'link', source: 'pod' },
+  { mockLogs: mockOtelLogs, name: 'Download', role: 'button', source: 'OTEL' },
+  { mockLogs: mockOtelLogs, name: 'View raw logs', role: 'button', source: 'OTEL' },
+] as const)(
+  'does not describe the $source "$name" action with tooltip text that repeats its label',
+  async ({ mockLogs, name, role }) => {
+    mockLogs();
+    renderAndExpand();
+    const action = screen.getByRole(role, { name });
+    fireEvent.focus(action);
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent(name));
+    expect(action).not.toHaveAttribute('aria-describedby');
+  },
+);
 
 test('hides log actions while OTEL availability is still loading', () => {
   mockRetainedLogs.mockReturnValue(otelResult({ loading: true }));
