@@ -92,7 +92,7 @@ const RunDetailPage: FC = () => {
   const executedOptionIndex = view?.executedOptionIndex;
   useEffect(() => {
     const idx = executedOptionIndex ?? -1;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setSelectedOption(idx);
 
     setExpandedOptions(idx >= 0 ? new Set([idx]) : new Set());

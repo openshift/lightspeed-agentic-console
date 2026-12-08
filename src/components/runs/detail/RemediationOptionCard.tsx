@@ -19,7 +19,6 @@ import {
 } from '@patternfly/react-core';
 import { AngleDownIcon, AngleUpIcon, DownloadIcon } from '@patternfly/react-icons';
 import type { FC } from 'react';
-import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { RemediationOptionView } from '../../../models/agenticrun-views';
 import { getReversibilityColor, getReversibilityText } from '../../../utils/agenticrun-utils';
@@ -51,31 +50,31 @@ export const RemediationOptionCard: FC<RemediationOptionCardProps> = ({
   showSpinner,
 }) => {
   const { t } = useTranslation('plugin__lightspeed-agentic-console-plugin');
+  const titleId = `remediation-option-title-${option.index}`;
 
   return (
     <Card
       className={!readOnly && isSelected ? 'ols-plugin__remediation-card--selected' : undefined}
+      isExpanded={isExpanded}
     >
       {readOnly ? (
         <CardHeader
           className="ols-plugin__remediation-card-header--clickable"
+          // Mouse-only shortcut to make the whole header clickable. Keyboard and screen reader users
+          // use the toggle button.
           onClick={() => onToggleExpand()}
-          onKeyDown={(e: React.KeyboardEvent) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onToggleExpand();
-            }
+          onExpand={(e) => {
+            // Prevent the header's onClick from also toggling
+            e.stopPropagation();
+            onToggleExpand();
           }}
-          role="button"
-          tabIndex={0}
+          toggleButtonProps={{ 'aria-expanded': isExpanded, 'aria-labelledby': titleId }}
         >
           <Flex alignItems={{ default: 'alignItemsCenter' }}>
-            {showSpinner ? (
-              <FlexItem align={{ default: 'alignLeft' }}>
+            {showSpinner && (
+              <FlexItem>
                 <Spinner size="md" />
               </FlexItem>
-            ) : (
-              <FlexItem>{isExpanded ? <AngleUpIcon /> : <AngleDownIcon />}</FlexItem>
             )}
             <Flex direction={{ default: 'column' }}>
               <FlexItem>
@@ -99,7 +98,7 @@ export const RemediationOptionCard: FC<RemediationOptionCardProps> = ({
                 </Flex>
               </FlexItem>
               <FlexItem>
-                <Title headingLevel="h5">
+                <Title headingLevel="h5" id={titleId}>
                   <strong>
                     <MarkdownContent component="span" inline text={option.title} />
                   </strong>

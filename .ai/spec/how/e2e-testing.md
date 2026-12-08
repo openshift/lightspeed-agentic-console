@@ -6,7 +6,7 @@
 Pipeline that runs as a Konflux integration test on every PR. It checks out the PR commit
 and runs three checks sequentially:
 
-1. `npm run lint` — ESLint, Stylelint and Prettier
+1. `npm run lint` — oxlint, Stylelint and Prettier
 2. `npm run test-unit` — unit tests
 3. `npm run i18n` — verifies locale files are up to date
 

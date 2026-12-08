@@ -220,7 +220,7 @@ export const useSandboxLogStream = (
     }
 
     const signal = { cancelled: false };
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true);
     setRawLines([]);
     setError(undefined);

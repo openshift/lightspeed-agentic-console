@@ -37,7 +37,6 @@
         "@types/react",
         "@types/react-dom",
         "@patternfly/*",
-        "eslint",
         "js-yaml"
       ],
       "matchUpdateTypes": ["major"],
@@ -56,12 +55,10 @@
     {
       "groupName": "lint",
       "matchPackageNames": [
-        "eslint",
-        "eslint-*",
+        "oxlint",
         "prettier",
         "stylelint",
-        "stylelint-*",
-        "typescript-eslint"
+        "stylelint-*"
       ]
     },
     {
