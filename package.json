@@ -20,7 +20,7 @@
     "start-console": "./start-console.sh",
     "i18n": "./i18n-scripts/build-i18n.sh && node ./i18n-scripts/set-english-defaults.js",
     "lint": "oxlint ./*.ts ./*.mts ./src ./integration-tests && stylelint 'src/**/*.css' --allow-empty-input && prettier --check ./*.ts ./*.mts ./src ./integration-tests",
-    "lint-fix": "oxlint ./*.ts ./*.mts ./src ./integration-tests --fix && stylelint 'src/**/*.css' --allow-empty-input --fix && prettier --write ./*.ts ./*.mts ./src ./integration-tests",
+    "lint-fix": "oxlint ./*.ts ./*.mts ./src ./integration-tests --fix && stylelint 'src/**/*.css' --allow-empty-input --fix && prettier --write --list-different ./*.ts ./*.mts ./src ./integration-tests",
     "test": "npx playwright test --ui",
     "test-unit": "vitest run",
     "test-coverage": "vitest run --coverage",
