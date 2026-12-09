@@ -63,7 +63,7 @@
     "@vitest/coverage-v8": "5.1.1",
     "i18next-parser": "9.4.0",
     "jsdom": "31.0.1",
-    "oxlint": "1.94.0",
+    "oxlint": "1.95.0",
     "pluralize": "8.0.0",
     "prettier": "3.10.1",
     "stylelint": "17.16.0",
