@@ -78,7 +78,7 @@ export const CodeBlockWithClipboard: FC<CodeBlockWithClipboardProps> = ({
           contentId={contentId}
           direction="up"
           isExpanded={isExpanded}
-          onToggle={(isExpanded) => setIsExpanded(isExpanded)}
+          onToggle={setIsExpanded}
           toggleId={toggleId}
         >
           {isExpanded ? t('Show less') : t('Show more')}
