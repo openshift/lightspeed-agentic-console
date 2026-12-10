@@ -135,7 +135,7 @@ const RunDetailPage: FC = () => {
   }, [denyStage, denyingStage]);
 
   const optionData =
-    executeOptionIndex !== null ? (view?.options[executeOptionIndex] ?? undefined) : undefined;
+    executeOptionIndex === null ? undefined : (view?.options[executeOptionIndex] ?? undefined);
 
   const selectedOptionData = selectedOption >= 0 ? view?.options[selectedOption] : undefined;
 
@@ -549,11 +549,11 @@ const RunDetailPage: FC = () => {
                 )}
               </Flex>
 
-              {!resultsLoaded ? (
+              {resultsLoaded ? (
+                view && renderRemediationHub(view)
+              ) : (
                 <Skeleton screenreaderText={t('Loading remediation options')} />
-              ) : view ? (
-                renderRemediationHub(view)
-              ) : null}
+              )}
 
               {resultsLoaded &&
                 view &&
@@ -651,7 +651,7 @@ const RunDetailPage: FC = () => {
                 {t(
                   "You're about to run the automated script for Option {{ selectedOptionIndex }}",
                   {
-                    selectedOptionIndex: executeOptionIndex !== null ? executeOptionIndex + 1 : 0,
+                    selectedOptionIndex: executeOptionIndex === null ? 0 : executeOptionIndex + 1,
                   },
                 )}
                 :{' '}

@@ -27,6 +27,7 @@
     "no-else-return": "error",
     "no-empty": "error",
     "no-fallthrough": "error",
+    "no-negated-condition": "error",
     "no-promise-executor-return": "error",
     "no-prototype-builtins": "error",
     "no-regex-spaces": "error",

@@ -35,7 +35,7 @@ export const CodeBlockWithClipboard: FC<CodeBlockWithClipboardProps> = ({
   const actions = (
     <CodeBlockAction>
       <ClipboardCopyButton
-        exitDelay={copyStatus !== 'idle' ? 1500 : 600}
+        exitDelay={copyStatus === 'idle' ? 600 : 1500}
         id={`copy-code-button-${id}`}
         onClick={() => {
           if (!navigator.clipboard) {

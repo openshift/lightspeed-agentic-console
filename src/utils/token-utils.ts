@@ -30,8 +30,8 @@ export const formatTokenCell = (obj: AgenticRunK8s): string => {
     return '-';
   }
 
-  const inp = tu.inputTokens != null ? tu.inputTokens.toLocaleString() : '-';
-  const out = tu.outputTokens != null ? tu.outputTokens.toLocaleString() : '-';
+  const inp = tu.inputTokens?.toLocaleString() ?? '-';
+  const out = tu.outputTokens?.toLocaleString() ?? '-';
   return `${inp} / ${out}`;
 };
 
