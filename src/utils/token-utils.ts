@@ -11,7 +11,7 @@ export const getTokenTotal = (obj: AgenticRunK8s): number | undefined => {
     return undefined;
   }
   // Both fields undefined means no data yet - treat like missing for sorting, not zero.
-  if (tu.inputTokens == null && tu.outputTokens == null) {
+  if (tu.inputTokens === undefined && tu.outputTokens === undefined) {
     return undefined;
   }
   return (tu.inputTokens ?? 0) + (tu.outputTokens ?? 0);
