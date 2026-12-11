@@ -9,12 +9,21 @@
     "es2021": true
   },
   "ignorePatterns": ["dist/", "node_modules/"],
-  "jsPlugins": [{ "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }],
+  "jsPlugins": [
+    "eslint-plugin-i18next",
+    { "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }
+  ],
   "overrides": [
     {
       "files": ["integration-tests/**", "playwright.config.ts"],
       "rules": {
         "no-console": "off"
+      }
+    },
+    {
+      "files": ["src/**/*.test.tsx", "src/test-render.tsx"],
+      "rules": {
+        "i18next/no-literal-string": "off"
       }
     }
   ],
@@ -30,6 +39,32 @@
     "eslint-js/dot-notation": "error",
     "func-style": ["error", "expression"],
     "guard-for-in": "error",
+    "i18next/no-literal-string": [
+      "error",
+      {
+        "framework": "react",
+        "jsx-attributes": {
+          "include": [
+            "alt",
+            "aria-.+",
+            "bodyContent",
+            "closeBtnAriaLabel",
+            "content",
+            "dataLabel",
+            "description",
+            "headerContent",
+            "label",
+            "placeholder",
+            "screenreaderText",
+            "title",
+            "titleText",
+            "toggleText",
+            "tooltipContent"
+          ]
+        },
+        "mode": "jsx-only"
+      }
+    ],
     "jsx-a11y/aria-role": ["error", { "ignoreNonDOM": true }],
     "no-alert": "error",
     "no-array-constructor": "error",

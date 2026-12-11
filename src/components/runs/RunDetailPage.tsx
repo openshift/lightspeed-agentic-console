@@ -479,7 +479,7 @@ const RunDetailPage: FC = () => {
                 </FlexItem>
                 <FlexItem>
                   <Popover
-                    aria-label="Analysis request info"
+                    aria-label={t('Analysis request info')}
                     bodyContent={
                       <div>
                         {t(
@@ -490,7 +490,7 @@ const RunDetailPage: FC = () => {
                     headerContent={<div>{t('Analysis request')}</div>}
                   >
                     <Button
-                      aria-label="Analysis request info"
+                      aria-label={t('Analysis request info')}
                       icon={<OutlinedQuestionCircleIcon />}
                       variant="plain"
                     />
