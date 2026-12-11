@@ -9,6 +9,14 @@
     "es2021": true
   },
   "ignorePatterns": ["dist/", "node_modules/"],
+  "overrides": [
+    {
+      "files": ["integration-tests/**", "playwright.config.ts"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ],
   "plugins": ["jsx-a11y", "oxc", "react", "typescript", "unicorn", "vitest"],
   "rules": {
     "array-callback-return": "error",
@@ -23,6 +31,7 @@
     "no-alert": "error",
     "no-array-constructor": "error",
     "no-case-declarations": "error",
+    "no-console": "error",
     "no-duplicate-imports": "error",
     "no-else-return": "error",
     "no-empty": "error",
