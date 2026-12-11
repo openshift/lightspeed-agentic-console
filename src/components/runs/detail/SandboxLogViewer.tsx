@@ -13,8 +13,7 @@ import {
 import RhUiDownloadIcon from '@patternfly/react-icons/dist/esm/icons/rh-ui-download-icon';
 import RhUiExternalLinkIcon from '@patternfly/react-icons/dist/esm/icons/rh-ui-external-link-icon';
 import { LogViewer, LogViewerSearch } from '@patternfly/react-log-viewer';
-import type { FC } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type OtelPhase, useRetainedLogs } from '../../../hooks/useRetainedLogs';
 import { useSandboxLogStream } from '../../../hooks/useSandboxLogStream';

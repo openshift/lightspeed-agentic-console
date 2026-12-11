@@ -4,65 +4,113 @@
     "correctness": "error"
   },
   "env": {
-    "builtin": true
+    "browser": true,
+    "builtin": true,
+    "es2021": true
   },
   "ignorePatterns": ["dist/", "node_modules/"],
+  "jsPlugins": [
+    "eslint-plugin-i18next",
+    { "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }
+  ],
   "overrides": [
     {
-      "env": {
-        "browser": true
-      },
-      "files": ["src/**/*.{ts,tsx}"],
+      "files": ["integration-tests/**", "playwright.config.ts"],
       "rules": {
-        "capitalized-comments": [
-          "error",
-          "always",
-          {
-            "ignoreConsecutiveComments": true
-          }
-        ],
-        "func-style": ["error", "expression"],
-        "react/display-name": "error",
-        "react/jsx-no-comment-textnodes": "error",
-        "react/jsx-no-target-blank": "error",
-        "react/no-unescaped-entities": "error",
-        "react/no-unknown-property": "error",
-        "sort-imports": [
-          "error",
-          {
-            "ignoreCase": true,
-            "ignoreDeclarationSort": true
-          }
-        ]
+        "no-console": "off"
+      }
+    },
+    {
+      "files": ["src/**/*.test.tsx", "src/test-render.tsx"],
+      "rules": {
+        "i18next/no-literal-string": "off"
       }
     }
   ],
   "plugins": ["jsx-a11y", "oxc", "react", "typescript", "unicorn", "vitest"],
   "rules": {
+    "array-callback-return": "error",
     "arrow-body-style": "error",
+    "capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
     "curly": ["error", "all"],
-    "no-array-constructor": "error",
-    "no-case-declarations": "error",
-    "no-empty": "error",
-    "no-fallthrough": "error",
-    "no-prototype-builtins": "error",
-    "no-regex-spaces": "error",
-    "no-unused-vars": [
+    "default-case-last": "error",
+    "eqeqeq": "error",
+    "eslint-js/camelcase": ["error", { "properties": "never" }],
+    "eslint-js/dot-notation": "error",
+    "func-style": ["error", "expression"],
+    "guard-for-in": "error",
+    "i18next/no-literal-string": [
       "error",
       {
-        "argsIgnorePattern": "^_",
-        "varsIgnorePattern": "^_"
+        "framework": "react",
+        "jsx-attributes": {
+          "include": [
+            "alt",
+            "aria-.+",
+            "bodyContent",
+            "closeBtnAriaLabel",
+            "content",
+            "dataLabel",
+            "description",
+            "headerContent",
+            "label",
+            "placeholder",
+            "screenreaderText",
+            "title",
+            "titleText",
+            "toggleText",
+            "tooltipContent"
+          ]
+        },
+        "mode": "jsx-only"
       }
     ],
+    "jsx-a11y/aria-role": ["error", { "ignoreNonDOM": true }],
+    "no-alert": "error",
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-console": "error",
+    "no-duplicate-imports": "error",
+    "no-else-return": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-negated-condition": "error",
+    "no-promise-executor-return": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "no-return-assign": "error",
+    "no-self-compare": "error",
+    "no-sequences": "error",
+    "no-shadow": "error",
+    "no-template-curly-in-string": "error",
+    "no-underscore-dangle": "error",
+    "no-unmodified-loop-condition": "error",
+    "no-unneeded-ternary": "error",
+    "no-unreachable-loop": "error",
+    "no-unused-vars": "error",
+    "no-useless-return": "error",
     "no-var": "error",
+    "object-shorthand": "error",
     "prefer-arrow-callback": "error",
     "prefer-const": "error",
     "prefer-rest-params": "error",
     "prefer-spread": "error",
+    "prefer-template": "error",
+    "radix": "error",
+    "react/display-name": "error",
     "react/exhaustive-deps": "warn",
     "react/incompatible-library": "warn",
+    "react/jsx-fragments": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/jsx-no-useless-fragment": "error",
+    "react/no-unescaped-entities": "error",
+    "react/no-unknown-property": "error",
+    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
     "react/rules-of-hooks": "error",
+    "react/self-closing-comp": ["error", { "html": false }],
     "react/unsupported-syntax": "warn",
+    "sort-imports": ["error", { "ignoreCase": true, "ignoreDeclarationSort": true }],
     "typescript/ban-ts-comment": "error",
     "typescript/no-empty-object-type": "error",
     "typescript/no-explicit-any": "error",
@@ -70,6 +118,7 @@
     "typescript/no-require-imports": "error",
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/no-unsafe-function-type": "error",
-    "vitest/require-mock-type-parameters": "off"
+    "vitest/require-mock-type-parameters": "off",
+    "yoda": "error"
   }
 }

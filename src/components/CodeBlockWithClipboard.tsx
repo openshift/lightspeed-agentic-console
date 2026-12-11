@@ -35,7 +35,7 @@ export const CodeBlockWithClipboard: FC<CodeBlockWithClipboardProps> = ({
   const actions = (
     <CodeBlockAction>
       <ClipboardCopyButton
-        exitDelay={copyStatus !== 'idle' ? 1500 : 600}
+        exitDelay={copyStatus === 'idle' ? 600 : 1500}
         id={`copy-code-button-${id}`}
         onClick={() => {
           if (!navigator.clipboard) {
@@ -78,7 +78,7 @@ export const CodeBlockWithClipboard: FC<CodeBlockWithClipboardProps> = ({
           contentId={contentId}
           direction="up"
           isExpanded={isExpanded}
-          onToggle={(isExpanded) => setIsExpanded(isExpanded)}
+          onToggle={setIsExpanded}
           toggleId={toggleId}
         >
           {isExpanded ? t('Show less') : t('Show more')}

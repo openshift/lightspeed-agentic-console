@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Alert, Content, ContentVariants, Flex, FlexItem } from '@patternfly/react-core';
 import { InfoCircleIcon } from '@patternfly/react-icons';
-import type { FC } from 'react';
+import { type FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ApprovalStageType } from '../../../models/agenticrun';
 import { ApprovalGatedButton } from '../../ApprovalGatedButton';

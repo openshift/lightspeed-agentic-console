@@ -64,7 +64,7 @@ const makeRun = (name: string, targetCluster?: string): AgenticRunK8s => ({
   apiVersion: 'agentic.openshift.io/v1alpha1',
   kind: 'AgenticRun',
   metadata: { name, namespace: 'default' },
-  spec: { request: 'Help', ...(targetCluster !== undefined ? { targetCluster } : {}) },
+  spec: { request: 'Help', ...(targetCluster === undefined ? {} : { targetCluster }) },
 });
 
 const watch = vi.mocked(useK8sWatchResource);
