@@ -9,6 +9,7 @@
     "es2021": true
   },
   "ignorePatterns": ["dist/", "node_modules/"],
+  "jsPlugins": [{ "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }],
   "overrides": [
     {
       "files": ["integration-tests/**", "playwright.config.ts"],
@@ -25,6 +26,8 @@
     "curly": ["error", "all"],
     "default-case-last": "error",
     "eqeqeq": "error",
+    "eslint-js/camelcase": ["error", { "properties": "never" }],
+    "eslint-js/dot-notation": "error",
     "func-style": ["error", "expression"],
     "guard-for-in": "error",
     "jsx-a11y/aria-role": ["error", { "ignoreNonDOM": true }],
