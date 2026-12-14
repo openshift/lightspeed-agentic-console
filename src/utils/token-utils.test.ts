@@ -13,7 +13,7 @@ const makeRun = (
     kind: 'AgenticRun',
     metadata: { name, namespace: 'ns' },
     spec: { request: '' },
-    status: tokenUsage !== undefined ? { tokenUsage } : undefined,
+    status: tokenUsage === undefined ? undefined : { tokenUsage },
   }) as AgenticRunK8s;
 
 // ---------------------------------------------------------------------------

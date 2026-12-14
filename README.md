@@ -48,20 +48,7 @@ oc login  # log into your OpenShift cluster
 npm run start-console
 ```
 
-This runs the OpenShift console in a container connected to your cluster. The plugin dev server runs on port 9001 with CORS enabled. Navigate to <http://localhost:9000/lightspeed/proposals> to see the plugin.
-
-### VS Code Dev Container
-
-A `.devcontainer` configuration is provided for VS Code Remote Containers. Create a `dev.env` file in `.devcontainer/`:
-
-```bash
-OC_PLUGIN_NAME=lightspeed-agentic-console-plugin
-OC_URL=https://api.example.com:6443
-OC_USER=kubeadmin
-OC_PASS=<password>
-```
-
-Then use `(Ctrl+Shift+P) => Remote Containers: Open Folder in Container...` and run `npm run start`.
+This runs the OpenShift console in a container connected to your cluster. The plugin dev server runs on port 9001 with CORS enabled. Navigate to <http://localhost:9000/lightspeed/runs> to see the plugin.
 
 ### Running tests
 

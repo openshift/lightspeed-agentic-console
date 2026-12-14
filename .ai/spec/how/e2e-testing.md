@@ -4,13 +4,10 @@
 
 ### Pre-commit checks
 
-`.tekton/integration-tests/lightspeed-agentic-console-pre-commit.yaml` defines the
-cluster-free checks. It checks out the snapshot commit and runs four checks sequentially:
+1. `npm run lint` — oxlint, Stylelint and Prettier
+2. `npm run test-unit` — unit tests
+3. `npm run i18n` — verifies locale files are up to date
 
-1. `npm run lint` — ESLint, Stylelint and Prettier
-2. `npm run type-check` — TypeScript
-3. `npm run test-unit` — unit tests
-4. `npm run i18n` — generates locale files
 The pipeline uses the Playwright base image (`mcr.microsoft.com/playwright`) for its Node.js
 toolchain and runs with a 4Gi memory limit. It extracts the commit SHA from the Konflux
 SNAPSHOT parameter to check out the exact PR revision.

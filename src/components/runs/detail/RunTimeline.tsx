@@ -12,8 +12,8 @@ export const RunTimeline: FC<RunTimelineProps> = ({ events }) => {
   const { t } = useTranslation('plugin__lightspeed-agentic-console-plugin');
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const onToggle = (_event: MouseEvent, isExpanded: boolean) => {
-    setIsExpanded(isExpanded);
+  const onToggle = (_event: MouseEvent, expanded: boolean) => {
+    setIsExpanded(expanded);
   };
   return (
     <ExpandableSection

@@ -11,7 +11,7 @@ export const getTokenTotal = (obj: AgenticRunK8s): number | undefined => {
     return undefined;
   }
   // Both fields undefined means no data yet - treat like missing for sorting, not zero.
-  if (tu.inputTokens == null && tu.outputTokens == null) {
+  if (tu.inputTokens === undefined && tu.outputTokens === undefined) {
     return undefined;
   }
   return (tu.inputTokens ?? 0) + (tu.outputTokens ?? 0);
@@ -30,8 +30,8 @@ export const formatTokenCell = (obj: AgenticRunK8s): string => {
     return '-';
   }
 
-  const inp = tu.inputTokens != null ? tu.inputTokens.toLocaleString() : '-';
-  const out = tu.outputTokens != null ? tu.outputTokens.toLocaleString() : '-';
+  const inp = tu.inputTokens?.toLocaleString() ?? '-';
+  const out = tu.outputTokens?.toLocaleString() ?? '-';
   return `${inp} / ${out}`;
 };
 

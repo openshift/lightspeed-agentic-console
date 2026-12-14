@@ -284,9 +284,9 @@ export const mapTimeline = (
     events.push({
       label: t('Execution approved'),
       description:
-        execStage.execution?.option !== undefined
-          ? t('Option {{number}}', { number: (execStage.execution.option ?? 0) + 1 })
-          : undefined,
+        execStage.execution?.option === undefined
+          ? undefined
+          : t('Option {{number}}', { number: (execStage.execution.option ?? 0) + 1 }),
       timestamp: approvalTimestamp,
       variant: 'success',
     });
@@ -362,7 +362,7 @@ export const buildExecutionRecord = (
   }
 
   const optionIndex = execStage.execution?.option;
-  const selectedOption = optionIndex !== undefined ? options?.[optionIndex]?.title : undefined;
+  const selectedOption = optionIndex === undefined ? undefined : options?.[optionIndex]?.title;
 
   const record: ExecutionRecordView = {
     approvedAt: approver?.approvedAt ?? executionStartedAt,

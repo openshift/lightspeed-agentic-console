@@ -89,12 +89,18 @@ describe('RemediationOptionCard', () => {
     expect(onToggleExpand).toHaveBeenCalledTimes(1);
   });
 
-  test('toggles on Enter and Space keydown on the read-only header', () => {
+  test('toggles once when the read-only expand button is clicked', () => {
     const { onToggleExpand } = renderCard({ readOnly: true });
-    const header = screen.getByRole('button');
-    fireEvent.keyDown(header, { key: 'Enter' });
-    fireEvent.keyDown(header, { key: ' ' });
-    expect(onToggleExpand).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Restart the pod' }));
+    expect(onToggleExpand).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([false, true])('sets aria-expanded=%s on the read-only expand button', (isExpanded) => {
+    renderCard({ isExpanded, readOnly: true });
+    expect(screen.getByRole('button', { name: 'Restart the pod' })).toHaveAttribute(
+      'aria-expanded',
+      String(isExpanded),
+    );
   });
 
   test('calls onSelect without expanding when the plan radio is activated', () => {
@@ -123,9 +129,10 @@ describe('RemediationOptionCard', () => {
     expect(screen.queryByText('Execute remediation')).not.toBeInTheDocument();
   });
 
-  test('renders a spinner in the header instead of the expand caret when showSpinner is set', () => {
+  test('renders a spinner in the header alongside the expand button when showSpinner is set', () => {
     renderCard({ readOnly: true, showSpinner: true });
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Restart the pod' })).toBeInTheDocument();
   });
 
   test('renders verification steps with their command and expected result when expanded', () => {

@@ -712,7 +712,7 @@ describe('mapToAgenticRunView failureReason precedence', () => {
       kind: 'AnalysisResult',
       metadata: { name: 'analysis-1', namespace: 'default' },
       spec: { agenticRunName: 'run-1' },
-      status: { ...(failureReason ? { failureReason } : {}) },
+      status: failureReason ? { failureReason } : {},
     }) as AnalysisResultK8s;
 
   const makeExecution = (failureReason?: string): ExecutionResultK8s =>
@@ -721,7 +721,7 @@ describe('mapToAgenticRunView failureReason precedence', () => {
       kind: 'ExecutionResult',
       metadata: { name: 'execution-1', namespace: 'default' },
       spec: { agenticRunName: 'run-1' },
-      status: { ...(failureReason ? { failureReason } : {}) },
+      status: failureReason ? { failureReason } : {},
     }) as ExecutionResultK8s;
 
   test('returns undefined when the run has no name', () => {

@@ -51,7 +51,7 @@ const StatusGuard: FC<StatusGuardProps> = ({ data, loaded, loadError, label, chi
     return <ErrorState status="none" titleText={t('{{label}} not found', { label })} />;
   }
 
-  return <>{children}</>;
+  return children;
 };
 
 export default StatusGuard;

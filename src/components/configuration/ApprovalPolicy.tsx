@@ -49,7 +49,7 @@ const ApprovalPolicy: React.FC = () => {
   React.useEffect(() => {
     if (policyExists) {
       const stages = policy.spec?.stages;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect
       setStageValues({
         Analysis: getStageApproval(stages, 'Analysis'),
         Execution: getStageApproval(stages, 'Execution'),
@@ -57,7 +57,7 @@ const ApprovalPolicy: React.FC = () => {
         Escalation: getStageApproval(stages, 'Escalation'),
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [policyResourceVersion]);
 
   const handleSave = async () => {

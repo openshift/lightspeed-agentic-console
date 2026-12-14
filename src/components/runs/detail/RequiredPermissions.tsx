@@ -33,7 +33,7 @@ interface NamespaceCellProps {
 
 const NamespaceCell: FC<NamespaceCellProps> = ({ namespace }) => {
   if (namespace === '') {
-    return <>{'—'}</>;
+    return '—';
   }
   return (
     <ResourceLink className="ols-plugin__rbac-namespace-link" kind="Namespace" name={namespace} />

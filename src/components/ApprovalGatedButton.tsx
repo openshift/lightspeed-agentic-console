@@ -1,6 +1,5 @@
 import type { FC, ReactNode } from 'react';
-import { Button, Tooltip } from '@patternfly/react-core';
-import type { ButtonProps } from '@patternfly/react-core';
+import { Button, type ButtonProps, Tooltip } from '@patternfly/react-core';
 import { useTranslation } from 'react-i18next';
 
 interface ApprovalGatedButtonProps {

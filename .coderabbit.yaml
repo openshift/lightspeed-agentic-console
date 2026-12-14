@@ -48,7 +48,7 @@ reviews:
       enabled: false
 
   tools:
-    eslint:
+    oxc:
       enabled: true
     gitleaks:
       enabled: true

@@ -90,8 +90,8 @@ integration-tests/     # Playwright e2e tests
 4. Navigate to http://localhost:9000/lightspeed/runs
 
 ### Code Quality
-- `npm run lint` - checks eslint, stylelint and prettier (no auto-fix)
-- `npm run lint-fix` - checks and auto-fixes eslint, stylelint and prettier issues
+- `npm run lint` - checks oxlint, stylelint and prettier (no auto-fix)
+- `npm run lint-fix` - checks and auto-fixes oxlint, stylelint and prettier issues
 - `npm run type-check` - runs `tsc --noEmit`
 - Linting is mandatory before commits
 - Follow existing code patterns in the repo
@@ -198,6 +198,7 @@ See [Console Plugin SDK README](https://github.com/openshift/console/tree/master
 - Prefer named exports for components
 - Use `React.FC` or explicit return types
 - CSS-in-files (not CSS-in-JS)
+- Sort JSX props alphabetically (case-insensitive). This isn't enforced by the linter.
 - Use [sentence case](https://www.patternfly.org/ux-writing/capitalization/) for all titles,
   headings, and UI text (capitalize only the first word and proper nouns)
 
