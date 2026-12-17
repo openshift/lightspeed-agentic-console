@@ -53,6 +53,17 @@
       "enabled": false
     },
     {
+      "groupName": "build",
+      "matchPackageNames": [
+        "copy-webpack-plugin",
+        "css-loader",
+        "style-loader",
+        "ts-loader",
+        "webpack",
+        "webpack-*"
+      ]
+    },
+    {
       "groupName": "lint",
       "matchPackageNames": [
         "oxlint",
@@ -66,8 +77,16 @@
       "matchPackageNames": ["@patternfly/*"]
     },
     {
-      "groupName": "test",
+      "groupName": "playwright",
       "matchPackageNames": ["@playwright/*", "mcr.microsoft.com/playwright"]
+    },
+    {
+      "groupName": "types",
+      "matchPackageNames": ["@types/*"]
+    },
+    {
+      "groupName": "unit-test",
+      "matchPackageNames": ["@testing-library/*", "@vitest/*", "jsdom", "vitest"]
     }
   ]
 }
