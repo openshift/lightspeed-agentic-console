@@ -66,12 +66,16 @@
       "matchPackageNames": ["@patternfly/*"]
     },
     {
-      "groupName": "test",
+      "groupName": "playwright",
       "matchPackageNames": ["@playwright/*", "mcr.microsoft.com/playwright"]
     },
     {
       "groupName": "types",
       "matchPackageNames": ["@types/*"]
+    },
+    {
+      "groupName": "unit-test",
+      "matchPackageNames": ["@testing-library/*", "@vitest/*", "jsdom", "vitest"]
     }
   ]
 }
