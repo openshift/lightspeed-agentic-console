@@ -125,7 +125,7 @@ beforeEach(() => {
         return JSON.stringify(installed[0]);
       }
       const items = installed;
-      installed = [csv()]; // operator-sdk makes the CSV available on the next lookup
+      installed = [csv()]; // Operator SDK makes the CSV available on the next lookup
       return JSON.stringify({ items });
     }
     if (args[1] === 'deployment' && args[2] === appServer) {
@@ -336,7 +336,7 @@ describe('global cluster setup', () => {
         return namespaceExists ? 'namespace/openshift-lightspeed' : '';
       }
       if (args[0] === 'get' && args[1] === 'csv' && !namespaceExists) {
-        // oc suppresses the namespace 404 and returns no JSON with --ignore-not-found.
+        // The oc CLI suppresses the namespace 404 and returns no JSON with --ignore-not-found.
         if (args.includes('--ignore-not-found')) {
           return '';
         }

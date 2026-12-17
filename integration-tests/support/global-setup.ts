@@ -54,7 +54,9 @@ const waitFor = async (check: () => boolean, timeout: number, message: string) =
     } catch (error) {
       lastError = error;
     }
-    await new Promise((resolve) => setTimeout(resolve, 5_000));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 5_000);
+    });
   }
   throw new Error(`${message}${lastError ? `: ${lastError}` : ''}`);
 };
@@ -147,7 +149,7 @@ const setupCluster = async () => {
     JSON.parse(oc(['get', 'csv', '-n', OLS_NAMESPACE, '-o', 'json'])).items;
   let csvs = getCSVs();
   if (csvs.length === 0) {
-    // operator-sdk v1.36.1 creates a temporary registry pod with the legacy
+    // Operator SDK v1.36.1 creates a temporary registry pod with the legacy
     // security context, which violates a cluster-wide PodSecurity restricted
     // default. Relax enforcement for this ephemeral namespace so only the
     // short-lived operator-sdk registry pod can be admitted.
