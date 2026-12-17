@@ -53,6 +53,17 @@
       "enabled": false
     },
     {
+      "groupName": "build",
+      "matchPackageNames": [
+        "copy-webpack-plugin",
+        "css-loader",
+        "style-loader",
+        "ts-loader",
+        "webpack",
+        "webpack-*"
+      ]
+    },
+    {
       "groupName": "lint",
       "matchPackageNames": [
         "oxlint",
