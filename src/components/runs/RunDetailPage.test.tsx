@@ -208,3 +208,39 @@ describe('RunDetailPage proposed-state action toolbar', () => {
     expect(screen.queryByText('Execute remediation')).not.toBeInTheDocument();
   });
 });
+
+describe('RunDetailPage completed without action required', () => {
+  test('still shows the remediation options when the analysis produced some', () => {
+    mockHook(
+      makeView({
+        noActionRequired: true,
+        options: [makeOption(), makeOption({ index: 1, title: 'Rotate credentials' })],
+        phase: 'Completed',
+      }),
+    );
+    renderWithProviders(<RunDetailPage />);
+
+    expect(screen.getByText('No remediation needed')).toBeInTheDocument();
+    expect(
+      screen.getByText('Analysis determined that no action is required for this run.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Restart the pod')).toBeInTheDocument();
+    expect(screen.getByText('Rotate credentials')).toBeInTheDocument();
+  });
+
+  test('shows only the alert when the analysis produced no options', () => {
+    mockHook(makeView({ noActionRequired: true, options: [], phase: 'Completed' }));
+    renderWithProviders(<RunDetailPage />);
+
+    expect(screen.getByText('No remediation needed')).toBeInTheDocument();
+    expect(screen.queryByText('Restart the pod')).not.toBeInTheDocument();
+  });
+
+  test('does not render the alert for a completed run that required action', () => {
+    mockHook(makeView({ noActionRequired: false, options: [makeOption()], phase: 'Completed' }));
+    renderWithProviders(<RunDetailPage />);
+
+    expect(screen.queryByText('No remediation needed')).not.toBeInTheDocument();
+    expect(screen.getByText('Restart the pod')).toBeInTheDocument();
+  });
+});
