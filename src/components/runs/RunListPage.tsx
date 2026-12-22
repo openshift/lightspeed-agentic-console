@@ -40,6 +40,7 @@ import {
   LightspeedAgenticRunGVK,
   LightspeedAgenticRunModel,
 } from '../../models/agenticrun';
+import { TERMINAL_PHASES } from '../../models/agenticrun-views';
 import { RUN_LABEL_SOURCE } from '../../constants';
 import { compareTokenUsage, formatTokenCell } from '../../utils/token-utils';
 import AgenticLayout from '../AgenticLayout';
@@ -52,6 +53,29 @@ const getTriggerDomain = (obj: AgenticRunK8s): string =>
   obj.metadata?.labels?.[RUN_LABEL_SOURCE] || '';
 
 const getTargetCluster = (obj: AgenticRunK8s): string => obj.spec?.targetCluster?.trim() ?? '';
+
+// The operator clears deleteAfter when a revision moves a run out of a terminal phase, but guard
+// against a stale value so non-terminal runs never show a misleading deletion time
+const getDeletionTime = (obj: AgenticRunK8s): string | undefined => {
+  const phase = derivePhaseFromConditions(obj.status?.conditions as AgenticRunCondition[]);
+  return TERMINAL_PHASES.includes(phase) ? obj.status?.deleteAfter || undefined : undefined;
+};
+
+const toEpoch = (timestamp?: string): number | undefined => {
+  const ms = timestamp ? Date.parse(timestamp) : NaN;
+  return Number.isNaN(ms) ? undefined : ms;
+};
+
+// Runs without a deletion time sort to the end regardless of direction
+const sortByDeletionTime = (data: AgenticRunK8s[], direction: 'asc' | 'desc'): AgenticRunK8s[] =>
+  [...data].sort((a, b) => {
+    const ta = toEpoch(getDeletionTime(a));
+    const tb = toEpoch(getDeletionTime(b));
+    if (ta === undefined || tb === undefined) {
+      return (ta === undefined ? 1 : 0) - (tb === undefined ? 1 : 0);
+    }
+    return direction === 'desc' ? tb - ta : ta - tb;
+  });
 
 const RunKebab: React.FC<{
   obj: AgenticRunK8s;
@@ -197,6 +221,7 @@ const RunListPage: React.FC = () => {
         title: t('Tokens (in / out)'),
       },
       { id: 'age', sort: 'metadata.creationTimestamp', title: t('Created') },
+      { id: 'deletion-time', sort: sortByDeletionTime, title: t('Deletion time') },
       { id: '', props: { className: 'pf-v6-c-table__action' }, title: '' },
     ],
     [showTargetCluster, t],
@@ -206,6 +231,7 @@ const RunListPage: React.FC = () => {
     ({ activeColumnIDs, obj }) => {
       const triggerDomain = getTriggerDomain(obj);
       const phase = derivePhaseFromConditions(obj.status?.conditions as AgenticRunCondition[]);
+      const deletionTime = getDeletionTime(obj);
       const detailPath = `/lightspeed/runs/${obj.metadata.namespace}/${obj.metadata.name}`;
       return (
         <>
@@ -229,6 +255,9 @@ const RunListPage: React.FC = () => {
           </TableData>
           <TableData activeColumnIDs={activeColumnIDs} id="age">
             <Timestamp timestamp={obj.metadata.creationTimestamp} />
+          </TableData>
+          <TableData activeColumnIDs={activeColumnIDs} id="deletion-time">
+            {deletionTime ? <Timestamp timestamp={deletionTime} /> : '-'}
           </TableData>
           <TableData activeColumnIDs={activeColumnIDs} className="pf-v6-c-table__action" id="">
             <RunKebab canDelete={canDelete} obj={obj} onDelete={setDeleteTarget} />

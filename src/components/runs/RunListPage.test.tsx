@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import type { ComponentType, ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { RowFilter, useK8sWatchResource } from '@openshift-console/dynamic-plugin-sdk';
-import type { AgenticRunK8s } from '../../models/agenticrun';
+import { RowFilter, TableColumn, useK8sWatchResource } from '@openshift-console/dynamic-plugin-sdk';
+import type { AgenticRunCondition, AgenticRunK8s } from '../../models/agenticrun';
 import { renderWithProviders, screen, within } from '../../test-render';
 import RunListPage from './RunListPage';
 
 let visibleNames: string[] | undefined;
 let rowFilters: RowFilter<AgenticRunK8s>[] = [];
+let tableColumns: TableColumn<AgenticRunK8s>[] = [];
 
 vi.mock('@openshift-console/dynamic-plugin-sdk', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -44,27 +45,30 @@ vi.mock('@openshift-console/dynamic-plugin-sdk', async (importOriginal) => ({
     data,
     Row,
   }: {
-    columns: { id: string; title: string }[];
+    columns: TableColumn<AgenticRunK8s>[];
     data: AgenticRunK8s[] | undefined;
     Row: ComponentType<{ obj: AgenticRunK8s; activeColumnIDs: Set<string> }>;
-  }) => (
-    <table>
-      <thead>
-        <tr>
-          {columns.map(({ id, title }) => (
-            <th key={id}>{title}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {data?.map((obj) => (
-          <tr key={obj.metadata.name}>
-            <Row activeColumnIDs={new Set(columns.map(({ id }) => id))} obj={obj} />
+  }) => {
+    tableColumns = columns;
+    return (
+      <table>
+        <thead>
+          <tr>
+            {columns.map(({ id, title }) => (
+              <th key={id}>{title}</th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
-  ),
+        </thead>
+        <tbody>
+          {data?.map((obj) => (
+            <tr key={obj.metadata.name}>
+              <Row activeColumnIDs={new Set(columns.map(({ id }) => id))} obj={obj} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  },
 }));
 
 vi.mock('../AgenticLayout', () => ({
@@ -86,8 +90,21 @@ const renderRuns = (runs: AgenticRunK8s[]) => {
   return renderWithProviders(<RunListPage />);
 };
 
+const makeRunWithStatus = (
+  name: string,
+  conditions: AgenticRunCondition[],
+  deleteAfter?: string,
+): AgenticRunK8s => ({
+  ...makeRun(name),
+  status: { conditions, ...(deleteAfter === undefined ? {} : { deleteAfter }) },
+});
+
+const completed: AgenticRunCondition[] = [{ status: 'True', type: 'Verified' }];
+const analyzing: AgenticRunCondition[] = [{ status: 'Unknown', type: 'Analyzed' }];
+
 afterEach(() => {
   rowFilters = [];
+  tableColumns = [];
   visibleNames = undefined;
   vi.clearAllMocks();
 });
@@ -105,6 +122,7 @@ describe('RunListPage columns', () => {
         'Status',
         'Tokens (in / out)',
         'Created',
+        'Deletion time',
         '',
       ];
       expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(
@@ -204,5 +222,60 @@ describe('RunListPage target cluster filter', () => {
     expect(matches([])).toEqual(['alpha-run', 'zeta-run', 'missing']);
     expect(matches(['alpha'])).toEqual(['alpha-run']);
     expect(matches(['alpha', 'zeta'])).toEqual(['alpha-run', 'zeta-run']);
+  });
+});
+
+describe('RunListPage deletion time column', () => {
+  const deletionCell = (name: string) =>
+    within(screen.getByRole('link', { name }).closest('tr') as HTMLElement).getByTestId(
+      'cell-deletion-time',
+    );
+
+  test.each<[string, AgenticRunCondition[]]>([
+    ['Completed', completed],
+    ['Denied', [{ status: 'True', type: 'Denied' }]],
+    ['EmergencyStopped', [{ status: 'True', type: 'EmergencyStopped' }]],
+    ['Escalated', [{ status: 'True', type: 'Escalated' }]],
+    ['Failed', [{ status: 'False', type: 'Analyzed' }]],
+  ])('shows the deletion time for a %s run', (_phase, conditions) => {
+    renderRuns([makeRunWithStatus('run', conditions, '2026-07-01T00:00:00Z')]);
+
+    expect(within(deletionCell('run')).getByTestId('timestamp')).toHaveTextContent(
+      '2026-07-01T00:00:00Z',
+    );
+  });
+
+  test('shows a dash for a non-terminal run, even with a stale deletion time', () => {
+    renderRuns([makeRunWithStatus('run', analyzing, '2026-07-01T00:00:00Z')]);
+
+    expect(deletionCell('run')).toHaveTextContent(/^-$/);
+  });
+
+  test('shows a dash for a terminal run without a deletion time', () => {
+    renderRuns([makeRunWithStatus('run', completed), makeRun('no-status')]);
+
+    expect(deletionCell('run')).toHaveTextContent(/^-$/);
+    expect(deletionCell('no-status')).toHaveTextContent(/^-$/);
+  });
+
+  test.each<['asc' | 'desc', string[]]>([
+    ['asc', ['early', 'late', 'missing', 'non-terminal']],
+    ['desc', ['late', 'early', 'missing', 'non-terminal']],
+  ])('sorts %s with missing values last', (direction, expected) => {
+    const runs = [
+      makeRunWithStatus('missing', completed),
+      makeRunWithStatus('late', completed, '2026-07-02T00:00:00Z'),
+      makeRunWithStatus('non-terminal', analyzing, '2026-06-01T00:00:00Z'),
+      makeRunWithStatus('early', completed, '2026-07-01T00:00:00Z'),
+    ];
+    renderRuns(runs);
+
+    const sort = tableColumns.find(({ id }) => id === 'deletion-time')?.sort;
+    expect(typeof sort).toBe('function');
+    const sorted = (sort as (data: AgenticRunK8s[], dir: string) => AgenticRunK8s[])(
+      runs,
+      direction,
+    );
+    expect(sorted.map((run) => run.metadata.name)).toEqual(expected);
   });
 });
