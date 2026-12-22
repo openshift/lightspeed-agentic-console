@@ -12,6 +12,7 @@
   "Administrative policy has paused agentic automation on this cluster. Actions and investigations are currently unavailable. Contact your cluster administrator to restore access.": "Administrative policy has paused agentic automation on this cluster. Actions and investigations are currently unavailable. Contact your cluster administrator to restore access.",
   "Agentic capabilities": "Agentic capabilities",
   "Agentic capabilities disabled": "Agentic capabilities disabled",
+  "agentic run": "agentic run",
   "Agentic run details": "Agentic run details",
   "Agentic runs": "Agentic runs",
   "Agentic Runs": "Agentic Runs",
