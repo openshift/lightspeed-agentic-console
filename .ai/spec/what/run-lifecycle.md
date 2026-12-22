@@ -23,7 +23,7 @@ The core domain of the plugin: displaying and managing runs through a multi-stag
 ### Run List
 
 7. The list page MUST watch all `AgenticRun` CRs across namespaces and display them in a virtualized table.
-8. The list MUST support filtering by phase and text search. A trigger domain filter is shown alongside the phase filter, populated dynamically from distinct `agentic.openshift.io/source` label values across watched AgenticRun CRs.
+8. The list MUST support filtering by phase and text search. A trigger domain filter is shown alongside the phase filter, populated dynamically from distinct `agentic.openshift.io/source` label values across watched AgenticRun CRs. A target cluster filter is shown when any watched AgenticRun has a non-blank `spec.targetCluster` value (same condition as the target cluster column in rule 9a-ii), populated from the distinct trimmed values. [OLS-4384]
 9. Each row MUST show: name (linked to detail), trigger domain, phase label, tokens consumed, age, and a kebab actions menu.
 9a. The trigger domain column reads from the `agentic.openshift.io/source` label on the AgenticRun CR. Shows "-" when the label is absent. Depends on [OLS-3299] for backend population of the label.
 9a-ii. The target cluster column is shown when any watched AgenticRun has a non-blank `spec.targetCluster` value, regardless of the current list filters. It displays that value for each run, or "-" if the field is missing or blank.
