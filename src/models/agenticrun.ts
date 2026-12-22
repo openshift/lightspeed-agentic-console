@@ -404,6 +404,7 @@ export type TokenUsage = {
 
 export type AgenticRunStatus = {
   conditions?: AgenticRunCondition[];
+  deleteAfter?: string;
   steps?: StepsStatus;
   tokenUsage?: TokenUsage;
 };
