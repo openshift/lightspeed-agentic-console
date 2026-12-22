@@ -240,9 +240,10 @@ const RunListPage: React.FC = () => {
   );
 
   const filters: RowFilter<AgenticRunK8s>[] = React.useMemo(() => {
-    const domainItems = Array.from(new Set((runs || []).map(getTriggerDomain).filter(Boolean)))
-      .sort()
-      .map((domain) => ({ id: domain, title: domain }));
+    const toItems = (getValue: (obj: AgenticRunK8s) => string) =>
+      Array.from(new Set((runs || []).map(getValue).filter(Boolean)))
+        .sort()
+        .map((value) => ({ id: value, title: value }));
 
     const phaseFilter: RowFilter<AgenticRunK8s> = {
       filter: (filterValue, obj) => {
@@ -274,12 +275,28 @@ const RunListPage: React.FC = () => {
         return !selected.length || selected.includes(getTriggerDomain(obj));
       },
       filterGroupName: t('Trigger domain'),
-      items: domainItems,
+      items: toItems(getTriggerDomain),
       reducer: getTriggerDomain,
       type: 'trigger-domain',
     };
 
-    return [phaseFilter, triggerDomainFilter];
+    const targetClusterItems = toItems(getTargetCluster);
+    const targetClusterFilter: RowFilter<AgenticRunK8s> = {
+      filter: (filterValue, obj) => {
+        const selected = filterValue?.selected || [];
+        return !selected.length || selected.includes(getTargetCluster(obj));
+      },
+      filterGroupName: t('Target cluster'),
+      items: targetClusterItems,
+      reducer: getTargetCluster,
+      type: 'target-cluster',
+    };
+
+    return [
+      phaseFilter,
+      triggerDomainFilter,
+      ...(targetClusterItems.length ? [targetClusterFilter] : []),
+    ];
   }, [runs, t]);
 
   const [data, filteredData, onFilterChange] = useListPageFilter(runs, filters);

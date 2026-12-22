@@ -1,18 +1,30 @@
 // @vitest-environment jsdom
 import type { ComponentType, ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { useK8sWatchResource } from '@openshift-console/dynamic-plugin-sdk';
+import { RowFilter, useK8sWatchResource } from '@openshift-console/dynamic-plugin-sdk';
 import type { AgenticRunK8s } from '../../models/agenticrun';
 import { renderWithProviders, screen, within } from '../../test-render';
 import RunListPage from './RunListPage';
 
 let visibleNames: string[] | undefined;
+let rowFilters: RowFilter<AgenticRunK8s>[] = [];
 
 vi.mock('@openshift-console/dynamic-plugin-sdk', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   k8sDelete: vi.fn(),
   ListPageBody: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  ListPageFilter: () => null,
+  ListPageFilter: (props: { rowFilters: RowFilter<AgenticRunK8s>[] }) => {
+    rowFilters = props.rowFilters;
+    return (
+      <ul>
+        {props.rowFilters.map(({ filterGroupName, items, type }) => (
+          <li data-test={`filter-${type}`} key={type}>
+            {filterGroupName}: {items.map(({ title }) => title).join(', ')}
+          </li>
+        ))}
+      </ul>
+    );
+  },
   ListPageHeader: ({ title, children }: { title: string; children: ReactNode }) => (
     <div>
       {title}
@@ -75,6 +87,7 @@ const renderRuns = (runs: AgenticRunK8s[]) => {
 };
 
 afterEach(() => {
+  rowFilters = [];
   visibleNames = undefined;
   vi.clearAllMocks();
 });
@@ -154,5 +167,42 @@ describe('RunListPage target cluster column', () => {
     expect(screen.getByRole('columnheader', { name: 'Target cluster' })).toBeInTheDocument();
     expect(screen.getByTestId('cell-target-cluster')).toHaveTextContent('-');
     expect(screen.queryByText('remote-cluster')).not.toBeInTheDocument();
+  });
+});
+
+describe('RunListPage target cluster filter', () => {
+  const getTargetClusterFilter = () => rowFilters.find(({ type }) => type === 'target-cluster');
+
+  test('is hidden when no run has a non-blank value', () => {
+    renderRuns([makeRun('missing'), makeRun('blank', ''), makeRun('whitespace', '   ')]);
+
+    expect(screen.queryByTestId('filter-target-cluster')).not.toBeInTheDocument();
+    expect(getTargetClusterFilter()).toBeUndefined();
+  });
+
+  test('lists distinct, sorted, trimmed values', () => {
+    renderRuns([
+      makeRun('first', 'zeta'),
+      makeRun('second', ' alpha '),
+      makeRun('third', 'zeta'),
+      makeRun('missing'),
+    ]);
+
+    expect(screen.getByTestId('filter-target-cluster')).toHaveTextContent(
+      /^Target cluster: alpha, zeta$/,
+    );
+  });
+
+  test('matches runs by selected target cluster', () => {
+    const runs = [makeRun('alpha-run', ' alpha '), makeRun('zeta-run', 'zeta'), makeRun('missing')];
+    renderRuns(runs);
+
+    const filter = getTargetClusterFilter()?.filter;
+    const matches = (selected: string[]) =>
+      runs.filter((run) => filter?.({ all: [], selected }, run)).map((run) => run.metadata.name);
+
+    expect(matches([])).toEqual(['alpha-run', 'zeta-run', 'missing']);
+    expect(matches(['alpha'])).toEqual(['alpha-run']);
+    expect(matches(['alpha', 'zeta'])).toEqual(['alpha-run', 'zeta-run']);
   });
 });
