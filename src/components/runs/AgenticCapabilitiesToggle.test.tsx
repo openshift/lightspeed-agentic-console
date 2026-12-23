@@ -74,7 +74,7 @@ describe('AgenticCapabilitiesToggle', () => {
     renderWithProviders(<AgenticCapabilitiesToggle />);
     fireEvent.click(screen.getByRole('switch', { name: 'Agentic capabilities' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Disable AI?')).toBeInTheDocument();
+    expect(screen.getByText('Disable agentic runs?')).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalled();
   });
 
@@ -82,7 +82,9 @@ describe('AgenticCapabilitiesToggle', () => {
     watch.mockReturnValue([config(false), true, undefined]);
     renderWithProviders(<AgenticCapabilitiesToggle />);
     fireEvent.click(screen.getByRole('switch', { name: 'Agentic capabilities' }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Disable AI' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Disable agentic runs' }),
+    );
     await waitFor(() =>
       expect(patch).toHaveBeenCalledWith(
         expect.objectContaining({ data: [{ op: 'add', path: '/spec/suspended', value: true }] }),
@@ -95,7 +97,9 @@ describe('AgenticCapabilitiesToggle', () => {
     watch.mockReturnValue([undefined, false, notFound]);
     renderWithProviders(<AgenticCapabilitiesToggle />);
     fireEvent.click(screen.getByRole('switch', { name: 'Agentic capabilities' }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Disable AI' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Disable agentic runs' }),
+    );
     await waitFor(() =>
       expect(create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ spec: { suspended: true } }) }),

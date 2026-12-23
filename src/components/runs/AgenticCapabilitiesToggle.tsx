@@ -149,7 +149,7 @@ const AgenticCapabilitiesToggle: React.FC = () => {
                     <br />
                     <strong>{t('When disabled:')}</strong>{' '}
                     {t(
-                      'The engine goes entirely code-silent. Background analysis halts, active executions freeze, and API token consumption drops to zero.',
+                      'The engine goes entirely code-silent. Background analysis halts, in-progress runs are permanently terminated, and API token consumption drops to zero.',
                     )}
                   </>
                 }
@@ -175,10 +175,10 @@ const AgenticCapabilitiesToggle: React.FC = () => {
         </CardBody>
       </Card>
       <ConfirmationModal
-        actionLabel={t('Disable AI')}
+        actionLabel={t('Disable agentic runs')}
         actionVariant="danger"
         body={t(
-          'Stops all background analysis, active executions, and API token consumption for this cluster. You can re-enable agentic capabilities at any time.',
+          'Immediately stops all active runs and background analysis for this cluster. Any runs currently in progress will be permanently terminated. You can re-enable agentic capabilities at any time to start new runs.',
         )}
         error={error}
         isLoading={saving}
@@ -188,7 +188,7 @@ const AgenticCapabilitiesToggle: React.FC = () => {
           setConfirmOpen(false);
           setError('');
         }}
-        title={t('Disable AI?')}
+        title={t('Disable agentic runs?')}
       />
     </>
   );
