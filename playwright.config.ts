@@ -2,6 +2,8 @@ import * as fs from 'fs';
 
 import { defineConfig, devices } from '@playwright/test';
 
+import { INTEGRATION_TEST_USER_AGENT } from './integration-tests/support/constants';
+
 const baseURL = process.env.BASE_URL || 'http://localhost:9000';
 const authStateFile = 'integration-tests/.auth/state.json';
 const hasGlobalSetup = !process.env.SKIP_OLS_SETUP;
@@ -40,6 +42,7 @@ export default defineConfig({
     baseURL,
     storageState,
     ignoreHTTPSErrors: true,
+    userAgent: INTEGRATION_TEST_USER_AGENT,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'retain-on-failure',

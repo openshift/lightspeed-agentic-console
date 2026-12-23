@@ -3,6 +3,8 @@ import { execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { OLS_NAMESPACE } from './constants';
+
 export const oc = (args: string[]): string =>
   execFileSync('oc', [...args, '--kubeconfig', process.env.KUBECONFIG_PATH!], {
     encoding: 'utf-8',
@@ -10,7 +12,6 @@ export const oc = (args: string[]): string =>
   });
 
 const ARTIFACTS_DIR = './gui_test_screenshots/artifacts';
-const OLS_NAMESPACE = 'openshift-lightspeed';
 
 const CLUSTER_RESOURCES = [
   'clusterserviceversion',
@@ -98,20 +99,7 @@ export const gatherClusterArtifacts = (): void => {
 
 export const test = base.extend<{
   captureConsoleLogs: void;
-  dismissGuidedTour: void;
 }>({
-  dismissGuidedTour: [
-    async ({ page }, use) => {
-      await page.addLocatorHandler(
-        page.locator('[data-test="tour-step-footer-secondary"]'),
-        async (btn) => {
-          await btn.click();
-        },
-      );
-      await use();
-    },
-    { auto: true },
-  ],
   captureConsoleLogs: [
     async ({ page }, use, testInfo) => {
       const logs: { method: string; msg: string }[] = [];

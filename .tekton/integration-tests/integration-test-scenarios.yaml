@@ -1,0 +1,25 @@
+# Reference copy only. The active scenario is managed in konflux-release-data
+# (tenants-config/.../crt-nshift-lightspeed-tenant/applications/ols/integration-test-scenarios).
+---
+apiVersion: appstudio.redhat.com/v1beta2
+kind: IntegrationTestScenario
+metadata:
+  labels:
+    test.appstudio.openshift.io/optional: 'true'
+  name: agentic-console-integration-tests
+  namespace: crt-nshift-lightspeed-tenant
+spec:
+  application: ols
+  contexts:
+    - description: execute the integration test when component lightspeed-agentic-console updates
+      name: component_lightspeed-agentic-console
+  resolverRef:
+    params:
+      - name: url
+        value: https://github.com/openshift/lightspeed-agentic-console
+      - name: revision
+        value: main
+      - name: pathInRepo
+        value: .tekton/integration-tests/lightspeed-agentic-console-e2e.yaml
+    resolver: git
+    resourceKind: pipeline
