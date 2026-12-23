@@ -269,6 +269,22 @@ describe('RunListPage target cluster column', () => {
     expect(screen.getByTestId('cell-target-cluster')).toHaveTextContent('-');
     expect(screen.queryByText('remote-cluster')).not.toBeInTheDocument();
   });
+
+  test.each<['asc' | 'desc', string[]]>([
+    ['asc', ['missing', 'alpha-run', 'zeta-run']],
+    ['desc', ['zeta-run', 'alpha-run', 'missing']],
+  ])('sorts %s', (direction, expected) => {
+    const runs = [makeRun('zeta-run', 'zeta'), makeRun('missing'), makeRun('alpha-run', ' alpha ')];
+    renderRuns(runs);
+
+    const sort = tableColumns.find(({ id }) => id === 'target-cluster')?.sort;
+    expect(typeof sort).toBe('function');
+    const sorted = (sort as (data: AgenticRunK8s[], dir: string) => AgenticRunK8s[])(
+      runs,
+      direction,
+    );
+    expect(sorted.map((run) => run.metadata.name)).toEqual(expected);
+  });
 });
 
 describe('RunListPage target cluster filter', () => {
