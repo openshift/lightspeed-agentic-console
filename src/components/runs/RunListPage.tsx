@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import {
+  ColumnLayout,
   k8sDelete,
   ListPageBody,
   ListPageFilter,
@@ -13,6 +14,7 @@ import {
   TableData,
   Timestamp,
   useAccessReview,
+  useActiveColumns,
   useK8sWatchResource,
   useListPageFilter,
   VirtualizedTable,
@@ -48,6 +50,12 @@ import { ConfirmationModal } from '../ConfirmationModal';
 import PreviewBadge from '../PreviewBadge';
 import AgenticCapabilitiesToggle from './AgenticCapabilitiesToggle';
 import { RunPhaseLabel } from './detail/RunPhaseLabel';
+
+const COLUMN_MANAGEMENT_ID = [
+  LightspeedAgenticRunGVK.group,
+  LightspeedAgenticRunGVK.version,
+  LightspeedAgenticRunGVK.kind,
+].join('~');
 
 const getTriggerDomain = (obj: AgenticRunK8s): string =>
   obj.metadata?.labels?.[RUN_LABEL_SOURCE] || '';
@@ -182,19 +190,15 @@ const RunListPage: React.FC = () => {
   const columns: TableColumn<AgenticRunK8s>[] = React.useMemo(
     () => [
       { id: 'name', sort: 'metadata.name', title: t('Name') },
-      ...(showTargetCluster
-        ? [
-            {
-              id: 'target-cluster',
-              sort: (data: AgenticRunK8s[], direction: 'asc' | 'desc') =>
-                [...data].sort((a, b) => {
-                  const cmp = getTargetCluster(a).localeCompare(getTargetCluster(b));
-                  return direction === 'desc' ? -cmp : cmp;
-                }),
-              title: t('Target cluster'),
-            },
-          ]
-        : []),
+      {
+        id: 'target-cluster',
+        sort: (data, direction) =>
+          [...data].sort((a, b) => {
+            const cmp = getTargetCluster(a).localeCompare(getTargetCluster(b));
+            return direction === 'desc' ? -cmp : cmp;
+          }),
+        title: t('Target cluster'),
+      },
       {
         id: 'trigger-domain',
         sort: (data, direction) =>
@@ -216,15 +220,43 @@ const RunListPage: React.FC = () => {
         title: t('Status'),
       },
       {
+        additional: true,
         id: 'tokens',
         sort: (data, direction) => compareTokenUsage(data, direction),
         title: t('Tokens (in / out)'),
       },
       { id: 'age', sort: 'metadata.creationTimestamp', title: t('Created') },
-      { id: 'deletion-time', sort: sortByDeletionTime, title: t('Deletion time') },
+      {
+        additional: true,
+        id: 'deletion-time',
+        sort: sortByDeletionTime,
+        title: t('Deletion time'),
+      },
       { id: '', props: { className: 'pf-v6-c-table__action' }, title: '' },
     ],
-    [showTargetCluster, t],
+    [t],
+  );
+
+  const [userColumns, columnPreferenceLoaded] = useActiveColumns<AgenticRunK8s>({
+    columnManagementID: COLUMN_MANAGEMENT_ID,
+    columns,
+    showNamespaceOverride: false,
+  });
+
+  // Target cluster stays hidden while no run has one, even if the user selected it
+  const activeColumns = React.useMemo(
+    () => userColumns.filter(({ id }) => showTargetCluster || id !== 'target-cluster'),
+    [showTargetCluster, userColumns],
+  );
+
+  const columnLayout: ColumnLayout = React.useMemo(
+    () => ({
+      columns,
+      id: COLUMN_MANAGEMENT_ID,
+      selectedColumns: new Set(userColumns.map(({ id }) => id)),
+      type: t('agentic run'),
+    }),
+    [columns, t, userColumns],
   );
 
   const RunRow = React.useCallback<React.FC<RowProps<AgenticRunK8s>>>(
@@ -239,11 +271,9 @@ const RunListPage: React.FC = () => {
             <ResourceIcon groupVersionKind={LightspeedAgenticRunGVK} />{' '}
             <Link to={detailPath}>{obj.metadata.name}</Link>
           </TableData>
-          {showTargetCluster && (
-            <TableData activeColumnIDs={activeColumnIDs} id="target-cluster">
-              {getTargetCluster(obj) || '-'}
-            </TableData>
-          )}
+          <TableData activeColumnIDs={activeColumnIDs} id="target-cluster">
+            {getTargetCluster(obj) || '-'}
+          </TableData>
           <TableData activeColumnIDs={activeColumnIDs} id="trigger-domain">
             {triggerDomain ? <Label variant="outline">{triggerDomain}</Label> : '-'}
           </TableData>
@@ -265,7 +295,7 @@ const RunListPage: React.FC = () => {
         </>
       );
     },
-    [canDelete, showTargetCluster],
+    [canDelete],
   );
 
   const filters: RowFilter<AgenticRunK8s>[] = React.useMemo(() => {
@@ -357,16 +387,17 @@ const RunListPage: React.FC = () => {
       <ListPageBody>
         <AgenticCapabilitiesToggle />
         <ListPageFilter
+          columnLayout={columnLayout}
           data={data}
           loaded={loaded}
           onFilterChange={onFilterChange}
           rowFilters={filters}
         />
         <VirtualizedTable<AgenticRunK8s>
-          columns={columns}
+          columns={activeColumns}
           data={filteredData}
           EmptyMsg={FilteredEmptyMsg}
-          loaded={loaded}
+          loaded={loaded && columnPreferenceLoaded}
           loadError={loadError}
           NoDataEmptyMsg={NoRunsMsg}
           Row={RunRow}
