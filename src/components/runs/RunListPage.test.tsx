@@ -98,7 +98,10 @@ vi.mock('@openshift-console/dynamic-plugin-sdk', async (importOriginal) => ({
 vi.mock('../AgenticLayout', () => ({
   default: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('./AgenticCapabilitiesToggle', () => ({ default: () => null }));
+vi.mock('../../hooks/useAgenticCapabilities', () => ({
+  useAgenticCapabilities: () => ({ hasAlert: false }),
+}));
+vi.mock('./AgenticCapabilitiesActions', () => ({ default: () => null }));
 
 const makeRun = (name: string, targetCluster?: string): AgenticRunK8s => ({
   apiVersion: 'agentic.openshift.io/v1alpha1',

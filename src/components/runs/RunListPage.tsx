@@ -28,6 +28,7 @@ import {
   DropdownList,
   EmptyState,
   EmptyStateBody,
+  Flex,
   Icon,
   Label,
   MenuToggle,
@@ -43,12 +44,14 @@ import {
   LightspeedAgenticRunModel,
 } from '../../models/agenticrun';
 import { TERMINAL_PHASES } from '../../models/agenticrun-views';
+import { useAgenticCapabilities } from '../../hooks/useAgenticCapabilities';
 import { RUN_LABEL_SOURCE } from '../../constants';
 import { compareTokenUsage, formatTokenCell } from '../../utils/token-utils';
 import AgenticLayout from '../AgenticLayout';
 import { ConfirmationModal } from '../ConfirmationModal';
 import PreviewBadge from '../PreviewBadge';
-import AgenticCapabilitiesToggle from './AgenticCapabilitiesToggle';
+import AgenticCapabilitiesActions from './AgenticCapabilitiesActions';
+import AgenticCapabilitiesAlert from './AgenticCapabilitiesAlert';
 import { RunPhaseLabel } from './detail/RunPhaseLabel';
 
 const COLUMN_MANAGEMENT_ID = [
@@ -151,6 +154,7 @@ const FilteredEmptyMsg: React.FC = () => {
 const RunListPage: React.FC = () => {
   const { t } = useTranslation('plugin__lightspeed-agentic-console-plugin');
   const navigate = useNavigate();
+  const capabilities = useAgenticCapabilities();
 
   const [runs, loaded, loadError] = useK8sWatchResource<AgenticRunK8s[]>({
     groupVersionKind: LightspeedAgenticRunGVK,
@@ -364,6 +368,11 @@ const RunListPage: React.FC = () => {
     <AgenticLayout>
       <ListPageHeader
         badge={<PreviewBadge />}
+        helpAlert={
+          capabilities.hasAlert ? (
+            <AgenticCapabilitiesAlert capabilities={capabilities} />
+          ) : undefined
+        }
         helpText={
           <Content component={ContentVariants.small}>
             <Icon status="info">
@@ -376,16 +385,21 @@ const RunListPage: React.FC = () => {
         }
         title={t('Agentic runs')}
       >
-        <Button
-          aria-label={t('Configuration')}
-          onClick={() => navigate('/lightspeed/configuration')}
-          variant="plain"
-        >
-          <CogIcon />
-        </Button>
+        <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapXs' }}>
+          <Button
+            aria-label={t('Configuration')}
+            icon={
+              <Icon size="xl">
+                <CogIcon />
+              </Icon>
+            }
+            onClick={() => navigate('/lightspeed/configuration')}
+            variant="plain"
+          />
+          <AgenticCapabilitiesActions capabilities={capabilities} />
+        </Flex>
       </ListPageHeader>
       <ListPageBody>
-        <AgenticCapabilitiesToggle />
         <ListPageFilter
           columnLayout={columnLayout}
           data={data}
