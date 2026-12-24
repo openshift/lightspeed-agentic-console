@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
+import { OLS_NAMESPACE as NAMESPACE, PAGE_LOAD_TIMEOUT } from '../support/constants';
 import { expect, test } from '../support/fixtures';
 
-const NAMESPACE = 'openshift-lightspeed';
 const TRIGGER_DOMAIN = 'manual-test';
 
 // Unique per execution so reruns don't collide with an already-created run
@@ -38,7 +38,7 @@ const importRunFromYaml = async (page: Page, name: string): Promise<void> => {
 
   await page.goto(`/k8s/ns/${NAMESPACE}/import`);
 
-  await expect(page.locator('.monaco-editor')).toBeVisible();
+  await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: PAGE_LOAD_TIMEOUT });
   await setEditorValue(page, yaml);
 
   await page.locator('[data-test="save-changes"]').click();
@@ -51,8 +51,18 @@ const importRunFromYaml = async (page: Page, name: string): Promise<void> => {
 // name to bring it into view regardless of how long the list is.
 const openRunsListFilteredBy = async (page: Page, name: string): Promise<Locator> => {
   await page.goto('/lightspeed/runs');
-  await expect(page.getByRole('heading', { name: 'Agentic runs', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Agentic runs', exact: true })).toBeVisible({
+    timeout: PAGE_LOAD_TIMEOUT,
+  });
   await page.locator('[data-test="name-filter-input"]').fill(name);
+
+  // The console applies the name filter — and syncs it to the URL query — with
+  // a 250 ms debounce (filter-toolbar's debounceApplyNameFilter →
+  // setOrRemoveQueryArgument). Clicking a run link before that lands races
+  // with it: the debounced filter navigation fires after the click and
+  // replaces the detail-page navigation, reverting the page to the filtered
+  // list. Wait for the query argument before interacting with the table.
+  await expect(page).toHaveURL(new RegExp(`[?&]name=${name}`));
 
   return page.getByRole('link', { name, exact: true });
 };
@@ -79,7 +89,9 @@ test.describe.serial('an AgenticRun imported from YAML', () => {
     // are scoped rather than matched across the whole page.
     const header = page.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
 
-    await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible({
+      timeout: PAGE_LOAD_TIMEOUT,
+    });
     await expect(header.getByText('Tech preview', { exact: true })).toBeVisible();
     await expect(
       header.getByText(`Trigger domain: ${TRIGGER_DOMAIN}`, { exact: true }),
